@@ -1,0 +1,6 @@
+@import './styles.css';
+@import './responsive-nav.css';
+
+/* Vite boilerplate overrides */
+:root { font-family: 'Noto Serif Georgian', Georgia, serif; }
+#root { display: flex; flex-direction: column; min-height: 100vh; }

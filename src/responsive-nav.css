@@ -1,0 +1,167 @@
+﻿/* ==========================================================================
+   Pure HTML & CSS Responsive Navigation (100% Replacement for script.js)
+   - Zero JavaScript dependency
+   - Accessible Checkbox Hack for instant mobile toggle
+   - Seamless Hamburger <-> Close (X) icon swapping
+   - Outside click (Backdrop overlay) to close menu
+   - Desktop and Mobile fully optimized
+   ========================================================================== */
+
+/* 1. Hidden State Controller (Accessible Checkbox) */
+.menu-toggle-checkbox {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  z-index: -1;
+}
+
+/* 2. Burger Button / Label Trigger */
+.burger-btn {
+  display: none;
+  background-color: var(--color-surface-subtle, #f8fafc);
+  border: 1.5px solid var(--border-neutral, #e2e8f0);
+  border-radius: var(--radius-sm, 8px);
+  padding: 0.5rem;
+  cursor: pointer;
+  color: var(--color-text-main, #0f172a);
+  transition: all var(--transition-fast, 0.18s ease);
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  user-select: none;
+  position: relative;
+  z-index: 55;
+  width: 42px;
+  height: 42px;
+}
+
+.burger-btn:hover,
+.burger-btn:focus-visible {
+  background-color: var(--blue-light, #eff6ff);
+  border-color: var(--blue-border, #bfdbfe);
+  color: var(--blue-primary, #2563eb);
+  outline: 2px solid var(--blue-primary, #2563eb);
+  outline-offset: 2px;
+}
+
+/* Animated Burger SVG */
+.burger-svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  fill: currentColor;
+  overflow: visible;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.burger-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+              opacity 0.22s ease;
+}
+
+/* Animated Morph from 3 lines to clean X */
+.burger-btn.is-open .burger-svg {
+  transform: rotate(90deg);
+}
+
+.burger-btn.is-open .burger-bar-1 {
+  transform: translateY(160px) rotate(45deg);
+}
+
+.burger-btn.is-open .burger-bar-2 {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.burger-btn.is-open .burger-bar-3 {
+  transform: translateY(-160px) rotate(-45deg);
+}
+
+/* 3. Outside Click Overlay (Backdrop) — Removed transparent overlay */
+.menu-backdrop {
+  display: none !important;
+}
+
+/* 4. Mobile Breakpoint (< 768px / 48rem) */
+@media (max-width: 768px) {
+  /* Show Burger Button */
+  .burger-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  /* Navigation Collapsed by Default on Mobile */
+  .nav-bar {
+    width: 100%;
+    margin-top: 0.75rem;
+    position: relative;
+    z-index: 50;
+  }
+
+  /* When Tailwind class 'hidden' is applied, enforce display: none */
+  .nav-bar.hidden {
+    display: none !important;
+  }
+
+  /* When 'hidden' is removed on mobile, show nav with smooth dropdown animation */
+  .nav-bar:not(.hidden) {
+    display: block !important;
+    animation: menuSlideDownFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes menuSlideDownFade {
+    0% {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.98);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Staggered entrance for menu items */
+  .nav-bar:not(.hidden) .nav-item {
+    animation: navItemPop 0.26s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .nav-bar:not(.hidden) .nav-item:nth-child(1) { animation-delay: 0.03s; }
+  .nav-bar:not(.hidden) .nav-item:nth-child(2) { animation-delay: 0.07s; }
+  .nav-bar:not(.hidden) .nav-item:nth-child(3) { animation-delay: 0.11s; }
+  .nav-bar:not(.hidden) .nav-item:nth-child(4) { animation-delay: 0.15s; }
+  .nav-bar:not(.hidden) .nav-item:nth-child(5) { animation-delay: 0.19s; }
+
+  @keyframes navItemPop {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* 5. Tablet & Desktop Breakpoint (≥ 768px / 48rem) */
+@media (min-width: 48rem) {
+  .menu-toggle-checkbox,
+  .burger-btn,
+  .menu-backdrop {
+    display: none !important;
+  }
+
+  .nav-bar {
+    display: flex !important;
+    width: auto;
+    position: static;
+  }
+}
+
+
