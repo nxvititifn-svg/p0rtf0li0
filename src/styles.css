@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    Noto Serif Georgian — Pure White Light Theme with Vibrant Accents
    (Blue, Yellow, Green, Purple) — Strictly Light Mode
    Author: დიტო მერებაშვილი
@@ -1167,9 +1167,63 @@ main {
 [data-theme="dark"] .skill-card,
 [data-theme="dark"] .goal-item,
 [data-theme="dark"] .stat-card,
-[data-theme="dark"] .timeline-card {
+[data-theme="dark"] .timeline-card,
+[data-theme="dark"] .comment-card {
   background-color: #111418 !important;
   border-color: #272e39 !important;
+}
+
+/* Comments & Search Dark Mode Overrides */
+[data-theme="dark"] .comment-quote {
+  background-color: #161b22 !important;
+  border-color: #272e39 !important;
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .comment-avatar {
+  background-color: #2e1065 !important;
+  color: #d8b4fe !important;
+  border-color: #581c87 !important;
+}
+
+[data-theme="dark"] .comment-badge {
+  background-color: #2e1065 !important;
+  color: #d8b4fe !important;
+  border-color: #581c87 !important;
+}
+
+[data-theme="dark"] .search-input-box {
+  background-color: #161b22 !important;
+  border-color: #272e39 !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .search-input-box::placeholder {
+  color: #64748b !important;
+}
+
+[data-theme="dark"] .search-stats-text {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .search-stats-text strong {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .search-tag-badge {
+  background-color: #2e1065 !important;
+  color: #d8b4fe !important;
+  border-color: #581c87 !important;
+}
+
+[data-theme="dark"] .reload-action-btn {
+  background-color: #161b22 !important;
+  border-color: #272e39 !important;
+  color: #d8b4fe !important;
+}
+
+[data-theme="dark"] .reload-action-btn:hover {
+  background-color: #222936 !important;
 }
 
 /* ==========================================================================
@@ -1273,6 +1327,186 @@ main {
 [data-theme="dark"] .member-card:hover .member-pfp {
   background-color: var(--blue-primary);
   color: #ffffff;
+}
+
+/* ==========================================================================
+   Comment Card & Comments Styles (Harmonized with Light & Dark Theme)
+   ========================================================================== */
+.comment-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem;
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--border-neutral);
+  border-radius: var(--radius-lg, 18px);
+  box-shadow: var(--shadow-subtle, 0 1px 3px rgba(0, 0, 0, 0.05));
+  transition: all var(--transition-fast, 0.2s ease);
+}
+
+.comment-card:hover {
+  border-color: var(--purple-border);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-2px);
+}
+
+.comment-avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  min-width: 2.25rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  background-color: var(--purple-light);
+  color: var(--purple-primary);
+  border: 1.5px solid var(--purple-border);
+  user-select: none;
+}
+
+.comment-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+  line-height: 1.3;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.comment-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  margin-top: 0.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--transition-fast, 0.18s ease);
+}
+
+.comment-email i {
+  font-size: 0.75rem;
+  color: var(--purple-primary);
+  flex-shrink: 0;
+}
+
+.comment-email:hover {
+  color: var(--purple-primary);
+  text-decoration: underline;
+}
+
+.comment-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  background-color: var(--purple-light);
+  color: var(--purple-primary);
+  border: 1px solid var(--purple-border);
+  flex-shrink: 0;
+}
+
+.comment-quote {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-text-body);
+  background-color: var(--color-surface-subtle);
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-neutral);
+  font-style: italic;
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.comment-footer {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-neutral);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--color-text-light);
+}
+
+.comment-footer-tag {
+  color: var(--purple-primary);
+  font-weight: 600;
+}
+
+/* Custom Search Box for Team and Comments */
+.search-input-box {
+  width: 100%;
+  padding: 0.65rem 2.5rem 0.65rem 2.5rem;
+  background-color: var(--color-surface-subtle);
+  border: 1.5px solid var(--border-neutral);
+  border-radius: 14px;
+  font-size: 0.875rem;
+  color: var(--color-text-main);
+  transition: all var(--transition-fast, 0.2s ease);
+  outline: none;
+}
+
+.search-input-box:focus {
+  background-color: var(--color-surface);
+  border-color: var(--purple-primary);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+}
+
+.search-input-box::placeholder {
+  color: var(--color-text-light);
+}
+
+.search-stats-text {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.search-stats-text strong {
+  color: var(--color-text-main);
+}
+
+.search-tag-badge {
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  background-color: var(--purple-light);
+  color: var(--purple-primary);
+  font-weight: 600;
+  font-size: 0.75rem;
+  border: 1px solid var(--purple-border);
+}
+
+.reload-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background-color: var(--purple-light);
+  color: var(--purple-primary);
+  border: 1.5px solid var(--purple-border);
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast, 0.2s ease);
+}
+
+.reload-action-btn:hover {
+  background-color: var(--purple-primary);
+  color: #ffffff;
+  border-color: var(--purple-primary);
 }
 
 /* Compact Mobile-Friendly Reload Button */

@@ -7,10 +7,12 @@ export default function Footer() {
         <p className="footer-copy text-slate-500 text-sm mb-2">
           &copy; 2026 დიტო მერებაშვილი. ყველა უფლება დაცულია.
         </p>
-        <p className="footer-links flex items-center justify-center gap-4 mb-3">
+        <p className="footer-links flex flex-wrap items-center justify-center gap-4 mb-3">
           <Link to="/" className="footer-link text-slate-700 font-semibold hover:text-blue-600">მთავარი</Link>
           <Link to="/about" className="footer-link text-slate-700 font-semibold hover:text-blue-600">ჩემს შესახებ</Link>
           <Link to="/projects" className="footer-link text-slate-700 font-semibold hover:text-blue-600">პროექტები</Link>
+          <Link to="/team" className="footer-link text-slate-700 font-semibold hover:text-blue-600">თანამშრომლები</Link>
+          <Link to="/comments" className="footer-link text-slate-700 font-semibold hover:text-blue-600">კომენტარები</Link>
           <Link to="/contact" className="footer-link text-slate-700 font-semibold hover:text-blue-600">კონტაქტი</Link>
           <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="footer-link text-slate-700 font-semibold hover:text-blue-600">GitHub</a>
           <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="footer-link text-slate-700 font-semibold hover:text-blue-600">LinkedIn</a>

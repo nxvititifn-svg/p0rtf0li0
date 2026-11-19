@@ -7,6 +7,7 @@ const navLinks = [
   { to: '/about', label: 'ჩემს შესახებ' },
   { to: '/projects', label: 'პროექტები' },
   { to: '/team', label: 'თანამშრომლები' },
+  { to: '/comments', label: 'კომენტარები' },
   { to: '/contact', label: 'კონტაქტი' },
 ];
 
@@ -15,6 +16,7 @@ const subtitleMap = {
   '/about': [{ color: 'yellow', text: '15 წლის' }, { color: 'green', text: 'AI & ვებ-დეველოპერი' }],
   '/projects': [{ color: 'yellow', text: '15 წლის' }, { color: 'purple', text: 'პროექტები & AI კოდი' }],
   '/team': [{ color: 'yellow', text: '15 წლის' }, { color: 'green', text: 'AI & ვებ-დეველოპერი' }],
+  '/comments': [{ color: 'yellow', text: '15 წლის' }, { color: 'purple', text: 'კომენტარები & შეფასებები' }],
   '/contact': [{ color: 'yellow', text: '15 წლის' }, { color: 'green', text: 'საკონტაქტო გვერდი' }],
 };
 
