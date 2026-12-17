@@ -19,15 +19,22 @@ export default function UserCard({ user, onSelect }) {
       <div className="member-pfp" aria-hidden="true">{initial}</div>
       <div className="member-info">
         <h3 className="member-name">{user.name}</h3>
-        <a
-          href={`mailto:${user.email}`}
-          className="member-email"
-          title={user.email}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <i className="fa-solid fa-envelope"></i>
-          <span>{user.email}</span>
-        </a>
+        {user.email ? (
+          <a
+            href={`mailto:${user.email}`}
+            className="member-email"
+            title={user.email}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <i className="fa-solid fa-envelope"></i>
+            <span>{user.email}</span>
+          </a>
+        ) : (
+          <span className="member-email" style={{ opacity: 0.7 }}>
+            <i className="fa-solid fa-lock"></i>
+            <span>პირადი ინფორმაცია დაფარულია</span>
+          </span>
+        )}
       </div>
     </div>
   );
