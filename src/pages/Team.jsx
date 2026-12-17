@@ -1,5 +1,17 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import axios from 'axios';
 import UserCard from '../components/ui/UserCard';
+
+const API_URL = 'http://localhost:3000/api/users';
+const CREATE_USER_URL = 'http://localhost:3000/users';
+
+const INITIAL_FORM = {
+  name: '',
+  email: '',
+  role: '',
+  age: '',
+  skills: '',
+};
 
 export default function Team() {
   const [users, setUsers] = useState([]);
@@ -7,44 +19,99 @@ export default function Team() {
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  async function fetchUsers() {
+  const [showForm, setShowForm] = useState(false);
+  const [formData, setFormData] = useState(INITIAL_FORM);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+  const [selectedUser, setSelectedUser] = useState(null);
+
+  useEffect(() => {
+    if (!selectedUser) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setSelectedUser(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedUser]);
+
+  const requestUsers = useCallback(async (signal) => {
+    const response = await axios.get(API_URL, { signal });
+    return response.data?.data || [];
+  }, []);
+
+  const handleReload = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('https://jsonplaceholder.typicode.com/users');
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
+      const data = await requestUsers();
       setUsers(data);
     } catch (err) {
-      setError(err.message);
+      setError(err.response?.data?.message || err.message || 'მონაცემების წამოღება ვერ მოხერხდა');
     } finally {
       setLoading(false);
     }
-  }
+  }, [requestUsers]);
 
   useEffect(() => {
-    let ignore = false;
-    async function loadData() {
+    const controller = new AbortController();
+
+    async function loadInitialUsers() {
       try {
-        const res = await fetch('https://jsonplaceholder.typicode.com/users');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (!ignore) {
-          setUsers(data);
-          setLoading(false);
-        }
+        const data = await requestUsers(controller.signal);
+        setUsers(data);
       } catch (err) {
-        if (!ignore) {
-          setError(err.message);
+        if (axios.isCancel(err) || err.name === 'CanceledError') return;
+        setError(err.response?.data?.message || err.message || 'მონაცემების წამოღება ვერ მოხერხდა');
+      } finally {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
     }
-    loadData();
-    return () => {
-      ignore = true;
-    };
-  }, []);
+
+    loadInitialUsers();
+    return () => controller.abort();
+  }, [requestUsers]);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleCreateUser = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const payload = {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        ...(formData.role.trim() && { role: formData.role.trim() }),
+        ...(formData.age !== '' && { age: Number(formData.age) }),
+        ...(formData.skills.trim() && {
+          skills: formData.skills
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean),
+        }),
+      };
+
+      const response = await axios.post(CREATE_USER_URL, payload);
+      const createdUser = response.data?.data;
+      if (createdUser) {
+        setUsers((prev) => [...prev, createdUser]);
+      }
+      setFormData(INITIAL_FORM);
+      setShowForm(false);
+    } catch (err) {
+      setSubmitError(
+        err.response?.data?.message || err.message || 'მომხმარებლის დამატება ვერ მოხერხდა'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const filteredUsers = useMemo(() => {
     if (!searchQuery.trim()) return users;
@@ -53,7 +120,7 @@ export default function Team() {
       user =>
         user.name?.toLowerCase().includes(q) ||
         user.email?.toLowerCase().includes(q) ||
-        user.username?.toLowerCase().includes(q)
+        user.role?.toLowerCase().includes(q)
     );
   }, [users, searchQuery]);
 
@@ -65,22 +132,131 @@ export default function Team() {
             თანამშრომლები &amp; გუნდი
           </h2>
           <p className="section-desc mt-1 text-slate-600 dark:text-slate-400 text-sm hidden sm:block">
-            მონაცემები იტვირთება დინამიურად <strong>JSONPlaceholder API</strong>-დან (
-            <code className="bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded text-xs border border-blue-200">/users</code>):
+            მონაცემები იტვირთება დინამიურად <strong>Backend API</strong>-დან (
+            <code className="bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded text-xs border border-blue-200">/api/users</code>):
           </p>
         </div>
-        <button
-          type="button"
-          id="reload-users-btn"
-          className="reload-team-btn"
-          aria-label="მონაცემების განახლება"
-          title="მონაცემების განახლება"
-          onClick={fetchUsers}
-        >
-          <i className={`fa-solid fa-arrows-rotate${loading ? ' fa-spin' : ''}`}></i>
-          <span className="hidden sm:inline">მონაცემების განახლება</span>
-        </button>
+        <div className="team-header-actions">
+          <button
+            type="button"
+            id="toggle-add-user-btn"
+            className="reload-team-btn"
+            aria-label="ახალი წევრის დამატება"
+            title="ახალი წევრის დამატება"
+            aria-expanded={showForm}
+            onClick={() => {
+              setShowForm((prev) => !prev);
+              setSubmitError(null);
+            }}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 640 640"
+              fill="currentColor"
+              width="18"
+              height="18"
+              aria-hidden="true"
+            >
+              <path d="M160 144C151.2 144 144 151.2 144 160L144 480C144 488.8 151.2 496 160 496L480 496C488.8 496 496 488.8 496 480L496 160C496 151.2 488.8 144 480 144L160 144zM96 160C96 124.7 124.7 96 160 96L480 96C515.3 96 544 124.7 544 160L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 160zM296 408L296 344L232 344C218.7 344 208 333.3 208 320C208 306.7 218.7 296 232 296L296 296L296 232C296 218.7 306.7 208 320 208C333.3 208 344 218.7 344 232L344 296L408 296C421.3 296 432 306.7 432 320C432 333.3 421.3 344 408 344L344 344L344 408C344 421.3 333.3 432 320 432C306.7 432 296 421.3 296 408z" />
+            </svg>
+            <span className="hidden sm:inline">დამატება</span>
+          </button>
+
+          <button
+            type="button"
+            id="reload-users-btn"
+            className="reload-team-btn"
+            aria-label="მონაცემების განახლება"
+            title="მონაცემების განახლება"
+            onClick={handleReload}
+          >
+            <i className={`fa-solid fa-arrows-rotate${loading ? ' fa-spin' : ''}`}></i>
+            <span className="hidden sm:inline">მონაცემების განახლება</span>
+          </button>
+        </div>
       </div>
+
+      {showForm && (
+        <form onSubmit={handleCreateUser} className="team-add-form">
+          <div className="team-add-form-header">
+            <h3 className="team-add-form-title">ახალი თანამშრომლის დამატება</h3>
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+              className="team-modal-close"
+              style={{ position: 'static' }}
+              aria-label="დახურვა"
+            >
+              <i className="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div className="team-add-form-grid">
+            <input
+              type="text"
+              name="name"
+              required
+              value={formData.name}
+              onChange={handleInputChange}
+              placeholder="სახელი *"
+              className="team-form-input"
+            />
+            <input
+              type="email"
+              name="email"
+              required
+              value={formData.email}
+              onChange={handleInputChange}
+              placeholder="იმეილი *"
+              className="team-form-input"
+            />
+            <input
+              type="text"
+              name="role"
+              value={formData.role}
+              onChange={handleInputChange}
+              placeholder="როლი (მაგ: Frontend Developer)"
+              className="team-form-input"
+            />
+            <input
+              type="number"
+              name="age"
+              min="0"
+              value={formData.age}
+              onChange={handleInputChange}
+              placeholder="ასაკი"
+              className="team-form-input"
+            />
+            <input
+              type="text"
+              name="skills"
+              value={formData.skills}
+              onChange={handleInputChange}
+              placeholder="უნარები მძიმით (მაგ: React, Node.js)"
+              className="team-form-input team-add-form-full"
+            />
+          </div>
+
+          {submitError && <p className="team-form-error">{submitError}</p>}
+
+          <div className="team-add-form-actions">
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+              className="team-btn-secondary"
+            >
+              გაუქმება
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="team-btn-primary"
+            >
+              {submitting ? 'იგზავნება...' : 'შენახვა'}
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* ძებნის ველი გუნდის წევრებისთვის */}
       <div className="mb-6">
@@ -136,8 +312,91 @@ export default function Team() {
       {!loading && !error && filteredUsers.length > 0 && (
         <div id="users-container" className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredUsers.map(user => (
-            <UserCard key={user.id} user={user} />
+            <UserCard
+              key={user._id || user.id}
+              user={user}
+              onSelect={setSelectedUser}
+            />
           ))}
+        </div>
+      )}
+
+      {selectedUser && (
+        <div
+          className="team-modal-backdrop"
+          onClick={() => setSelectedUser(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="member-modal-title"
+        >
+          <div
+            className="team-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedUser(null)}
+              className="team-modal-close"
+              aria-label="დახურვა"
+            >
+              <i className="fa-solid fa-xmark"></i>
+            </button>
+
+            <div className="team-modal-header">
+              <div className="member-pfp" aria-hidden="true">
+                {selectedUser.name ? selectedUser.name.charAt(0).toUpperCase() : '?'}
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <h3 id="member-modal-title" className="team-modal-title">
+                  {selectedUser.name}
+                </h3>
+                <p className="team-modal-role">
+                  {selectedUser.role || 'დეველოპერი'}
+                </p>
+              </div>
+            </div>
+
+            <div className="team-modal-body">
+              <div className="team-modal-row">
+                <span className="team-modal-label">იმეილი:</span>
+                <a
+                  href={`mailto:${selectedUser.email}`}
+                  className="team-modal-email"
+                >
+                  {selectedUser.email}
+                </a>
+              </div>
+
+              <div className="team-modal-row">
+                <span className="team-modal-label">ასაკი:</span>
+                <span className="team-modal-value">
+                  {selectedUser.age ?? 'მითითებული არ არის'}
+                </span>
+              </div>
+
+              <div className="team-modal-skills-block">
+                <span className="team-modal-label">უნარები:</span>
+                {selectedUser.skills?.length > 0 ? (
+                  <div className="team-modal-skills">
+                    {selectedUser.skills.map((skill, idx) => (
+                      <span key={`${skill}-${idx}`} className="team-skill-badge">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="team-modal-empty">უნარები დამატებული არ არის</span>
+                )}
+              </div>
+
+              {selectedUser.createdAt && (
+                <div className="team-modal-footer">
+                  <span>დამატების თარიღი:</span>
+                  <span>{new Date(selectedUser.createdAt).toLocaleDateString('ka-GE')}</span>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </section>
